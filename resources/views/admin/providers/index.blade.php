@@ -238,6 +238,123 @@
 
                 </div>
 
+
+                {{-- ACCESSVTU OPERATIONS --}}
+                @if(strtolower((string) $provider->code) === 'accessvtu')
+                    <div class="border-b border-violet-100 bg-violet-50/40 p-5 sm:p-6">
+                        <div class="mb-4">
+                            <h4 class="font-bold text-slate-900">AccessVTU Operations</h4>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Check API connectivity and independently verify the provider wallet balance.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        API Connection
+                                    </p>
+
+                                    <span class="rounded-full px-3 py-1 text-xs font-semibold
+                                        {{ $provider->health_status === 'healthy'
+                                            ? 'bg-emerald-50 text-emerald-700'
+                                            : ($provider->health_status === 'degraded'
+                                                ? 'bg-amber-50 text-amber-700'
+                                                : 'bg-slate-100 text-slate-600') }}">
+                                        {{ ucfirst($provider->health_status ?? 'unknown') }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-3 text-sm text-slate-600">
+                                    Last connection check:
+                                    <strong class="text-slate-800">
+                                        {{ $provider->last_health_check_at
+                                            ? $provider->last_health_check_at->format('d M Y, h:i A')
+                                            : 'Never checked' }}
+                                    </strong>
+                                </p>
+
+                                <form method="POST"
+                                      action="{{ route('admin.providers.check-connection', $provider) }}"
+                                      class="mt-4">
+                                    @csrf
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700">
+                                        <i data-lucide="plug" class="h-4 w-4"></i>
+                                        Test API Connection
+                                    </button>
+                                </form>
+
+                                <p class="mt-2 text-xs text-slate-500">
+                                    Checks the AccessVTU data catalogue. This does not verify wallet balance.
+                                </p>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                <div class="flex items-center justify-between gap-3">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        Provider Wallet
+                                    </p>
+
+                                    @if($provider->balance_status === 'verified' && $provider->last_balance_check_at)
+                                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                                            Verified
+                                        </span>
+                                    @else
+                                        <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                                            Unverified
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <p class="mt-3 text-2xl font-bold tabular-nums text-slate-900">
+                                    @if($provider->wallet_balance !== null)
+                                        {{ $provider->balance_currency ?: 'NGN' }}
+                                        {{ number_format((float) $provider->wallet_balance, 2) }}
+                                    @else
+                                        Not available
+                                    @endif
+                                </p>
+
+                                <p class="mt-2 text-xs text-slate-500">
+                                    Last balance verification:
+                                    <strong class="text-slate-700">
+                                        {{ $provider->last_balance_check_at
+                                            ? $provider->last_balance_check_at->format('d M Y, h:i A')
+                                            : 'Never verified' }}
+                                    </strong>
+                                </p>
+
+                                <form method="POST"
+                                      action="{{ route('admin.providers.refresh-balance', $provider) }}"
+                                      class="mt-4">
+                                    @csrf
+                                    <button type="submit"
+                                            {{ !$provider->is_enabled ? 'disabled' : '' }}
+                                            class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition
+                                                {{ $provider->is_enabled
+                                                    ? 'bg-indigo-600 hover:bg-indigo-700'
+                                                    : 'cursor-not-allowed bg-slate-400' }}">
+                                        <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                                        Refresh Wallet Balance
+                                    </button>
+                                </form>
+
+                                @unless($provider->is_enabled)
+                                    <p class="mt-2 text-xs text-amber-700">
+                                        Enable AccessVTU before refreshing its wallet balance.
+                                    </p>
+                                @endunless
+
+                                <p class="mt-2 text-xs text-slate-500">
+                                    An unsuccessful verification does not make the previous balance current.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 {{-- SERVICES --}}
                 <div class="p-5 sm:p-6">
 

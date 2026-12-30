@@ -95,7 +95,13 @@ class HistoricalCorrectionValidator
                 $result['checks']['event_not_already_recorded'] = true;
                 $result['valid'] = true;
             } catch (\Throwable $exception) {
-                $result['errors'][] = $exception->getMessage();
+                $result['errors'][] = (
+                    $exception instanceof RuntimeException
+                    && ! $exception instanceof \Illuminate\Database\QueryException
+                    && ! $exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException
+                )
+                    ? $exception->getMessage()
+                    : 'Validation could not be completed because of an internal error. Please contact technical support.';
             }
 
             $item->forceFill([

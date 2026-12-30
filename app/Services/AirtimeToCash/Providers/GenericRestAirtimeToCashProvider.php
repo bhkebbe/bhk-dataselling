@@ -59,15 +59,15 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
             'http_status' => $result['http_status'],
             'http_successful' => $result['http_successful'],
             'verified' => false,
-            'receiving_number' => $read('receiving_number_path'),
-            'receiving_name' => $read('receiving_name_path'),
-            'receiving_account' => $read('receiving_account_path'),
-            'conversion_rate' => $read('conversion_rate_path'),
-            'minimum_amount' => $read('minimum_amount_path'),
-            'maximum_amount' => $read('maximum_amount_path'),
-            'instructions' => $read('instructions_path'),
-            'details' => $body,
-            'response' => $body,
+            'receiving_number' => $this->sanitizeProviderResponse($read('receiving_number_path')),
+            'receiving_name' => $this->sanitizeProviderResponse($read('receiving_name_path')),
+            'receiving_account' => $this->sanitizeProviderResponse($read('receiving_account_path')),
+            'conversion_rate' => $this->sanitizeProviderResponse($read('conversion_rate_path')),
+            'minimum_amount' => $this->sanitizeProviderResponse($read('minimum_amount_path')),
+            'maximum_amount' => $this->sanitizeProviderResponse($read('maximum_amount_path')),
+            'instructions' => $this->sanitizeProviderResponse($read('instructions_path')),
+            'details' => $this->sanitizeProviderResponse($body),
+            'response' => $this->sanitizeProviderResponse($body),
         ];
     }
 
@@ -92,22 +92,30 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
 
         $result = $this->send($this->endpoint('submit'), $variables, $networkConfiguration);
         $referencePath = $this->api['response']['submit_reference_path'] ?? null;
-        $providerReference = $this->readPath($result['body'], $referencePath);
+        $providerReference = $this->sanitizeProviderResponse(
+            $this->readPath($result['body'], $referencePath)
+        );
+
+        $providerStatus = $this->sanitizeProviderResponse(
+            $this->readPath(
+                $result['body'],
+                $this->api['response']['submit_status_path'] ?? null
+            )
+        );
 
         return [
             'provider' => $this->code(),
             'provider_reference' => is_scalar($providerReference)
                 ? (string) $providerReference
                 : null,
-            'provider_status' => $this->readPath(
-                $result['body'],
-                $this->api['response']['submit_status_path'] ?? null
-            ),
+            'provider_status' => is_scalar($providerStatus)
+                ? $providerStatus
+                : null,
             'http_status' => $result['http_status'],
             'http_successful' => $result['http_successful'],
             'verified' => false,
             'message' => 'Submission response received. Final delivery must be confirmed through the configured status endpoint.',
-            'response' => $result['body'],
+            'response' => $this->sanitizeProviderResponse($result['body']),
         ];
     }
 
@@ -153,21 +161,30 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
             && (in_array($normalized, $successful, true)
                 || in_array($normalized, $failed, true));
 
+        $safeProviderStatus = $this->sanitizeProviderResponse($providerStatus);
+        $receivedAmount = $this->sanitizeProviderResponse(
+            $this->readPath(
+                $result['body'],
+                $this->api['response']['received_amount_path'] ?? null
+            )
+        );
+
         return [
             'provider' => $this->code(),
             'provider_reference' => $providerReference,
-            'provider_status' => $providerStatus,
+            'provider_status' => is_scalar($safeProviderStatus)
+                ? $safeProviderStatus
+                : null,
             'http_status' => $result['http_status'],
             'http_successful' => $result['http_successful'],
             'verified' => $verified,
             'message' => $verified
                 ? 'Provider returned a configured final transaction status.'
                 : 'Provider response is not a configured, verified final status.',
-            'received_amount' => $this->readPath(
-                $result['body'],
-                $this->api['response']['received_amount_path'] ?? null
-            ),
-            'response' => $result['body'],
+            'received_amount' => is_numeric($receivedAmount)
+                ? $receivedAmount
+                : null,
+            'response' => $this->sanitizeProviderResponse($result['body']),
         ];
     }
 
@@ -394,8 +411,23 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
         $baseUrl = rtrim((string) $this->provider->api_base_url, '/');
         $destination = $this->resolvePublicApiDestination($baseUrl);
 
-        $path = $this->replaceVariables((string) $endpoint['path'], $variables);
+        $pathTemplate = (string) $endpoint['path'];
+        $this->assertSafeEndpointPath($pathTemplate);
+        $path = $this->replacePathVariables($pathTemplate, $variables);
         $url = $baseUrl . '/' . ltrim($path, '/');
+
+        $baseParts = parse_url($baseUrl);
+        $urlParts = parse_url($url);
+
+        if (
+            ! is_array($baseParts) || ! is_array($urlParts)
+            || strtolower((string) ($baseParts['scheme'] ?? '')) !== strtolower((string) ($urlParts['scheme'] ?? ''))
+            || strtolower((string) ($baseParts['host'] ?? '')) !== strtolower((string) ($urlParts['host'] ?? ''))
+            || (int) ($baseParts['port'] ?? 443) !== (int) ($urlParts['port'] ?? 443)
+            || isset($urlParts['user']) || isset($urlParts['pass'])
+        ) {
+            throw new RuntimeException('Provider endpoint resolved outside the configured API destination.');
+        }
 
         $timeout = max(5, min(120, (int) $this->provider->timeout_seconds));
         $request = Http::acceptJson()
@@ -415,14 +447,14 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
         } elseif ($authType === 'token') {
             $header = (string) ($auth['header'] ?? 'Authorization');
             $prefix = (string) ($auth['prefix'] ?? 'Token ');
-            $request = $request->withHeaders([
-                $header => $prefix . (string) $this->provider->api_key,
-            ]);
+            $authHeaders = [$header => $prefix . (string) $this->provider->api_key];
+            $this->assertSafeHeaders($authHeaders);
+            $request = $request->withHeaders($authHeaders);
         } elseif ($authType === 'api_key') {
             $header = (string) ($auth['header'] ?? 'X-API-Key');
-            $request = $request->withHeaders([
-                $header => (string) $this->provider->api_key,
-            ]);
+            $authHeaders = [$header => (string) $this->provider->api_key];
+            $this->assertSafeHeaders($authHeaders);
+            $request = $request->withHeaders($authHeaders);
         } elseif ($authType === 'basic') {
             $request = $request->withBasicAuth(
                 (string) $this->provider->api_key,
@@ -441,6 +473,7 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
         );
 
         if (is_array($headers) && $headers !== []) {
+            $this->assertSafeHeaders($headers);
             $request = $request->withHeaders($headers);
         }
 
@@ -476,6 +509,85 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
             'http_successful' => $response->successful(),
             'body' => $response->json() ?? $response->body(),
         ];
+    }
+
+    private function assertSafeEndpointPath(string $path): void
+    {
+        $path = trim($path);
+
+        if (
+            $path === ''
+            || str_starts_with($path, '//')
+            || preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)
+            || preg_match('~[?#\\\\\x00-\x1F\x7F]~', $path)
+        ) {
+            throw new RuntimeException('Provider endpoint path must be a safe relative URL path without query parameters or fragments.');
+        }
+
+        foreach (explode('/', ltrim($path, '/')) as $segment) {
+            $decoded = $segment;
+
+            for ($i = 0; $i < 3; $i++) {
+                $next = rawurldecode($decoded);
+
+                if ($next === $decoded) {
+                    break;
+                }
+
+                $decoded = $next;
+            }
+
+            if (
+                $decoded === '.' || $decoded === '..'
+                || str_contains($decoded, '/') || str_contains($decoded, '\\')
+                || preg_match('~[\x00-\x1F\x7F?#]~', $decoded)
+            ) {
+                throw new RuntimeException('Provider endpoint path contains an unsafe path segment.');
+            }
+        }
+    }
+
+    private function replacePathVariables(string $path, array $variables): string
+    {
+        return preg_replace_callback(
+            '/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/',
+            function (array $matches) use ($variables): string {
+                $key = $matches[1];
+
+                if (! array_key_exists($key, $variables) || ! is_scalar($variables[$key])) {
+                    return '';
+                }
+
+                return rawurlencode((string) $variables[$key]);
+            },
+            $path
+        ) ?? throw new RuntimeException('Unable to resolve provider endpoint path variables.');
+    }
+
+    private function assertSafeHeaders(array $headers): void
+    {
+        $blocked = [
+            'host', 'content-length', 'transfer-encoding',
+            'connection', 'proxy-authorization', 'proxy-connection',
+        ];
+
+        foreach ($headers as $name => $value) {
+            $name = (string) $name;
+            $lower = strtolower($name);
+
+            if (
+                ! preg_match("/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/", $name)
+                || in_array($lower, $blocked, true)
+                || str_starts_with($lower, 'proxy-')
+                || ! is_scalar($value)
+            ) {
+                throw new RuntimeException('Provider request contains an invalid or restricted HTTP header.');
+            }
+
+            if (preg_match('/[\r\n\x00]/', (string) $value)) {
+                throw new RuntimeException('Provider request header values cannot contain line breaks or null bytes.');
+            }
+        }
     }
 
     private function networkConfiguration(string $network): array
@@ -528,6 +640,49 @@ class GenericRestAirtimeToCashProvider implements AirtimeToCashProviderInterface
             },
             $value
         );
+    }
+
+    private function sanitizeProviderResponse(mixed $value): mixed
+    {
+        $secrets = array_filter([
+            (string) $this->provider->api_key,
+            (string) $this->provider->api_secret,
+        ], static fn (string $secret): bool => $secret !== '');
+
+        if (is_string($value)) {
+            return $secrets === []
+                ? $value
+                : str_replace($secrets, '[REDACTED]', $value);
+        }
+
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $sanitized = [];
+
+        foreach ($value as $key => $item) {
+            $normalizedKey = strtolower(
+                str_replace([' ', '-', '.'], '_', (string) $key)
+            );
+
+            if (
+                str_contains($normalizedKey, 'authorization')
+                || str_contains($normalizedKey, 'cookie')
+                || str_contains($normalizedKey, 'password')
+                || str_contains($normalizedKey, 'secret')
+                || str_contains($normalizedKey, 'token')
+                || str_contains($normalizedKey, 'credential')
+                || str_contains($normalizedKey, 'api_key')
+            ) {
+                $sanitized[$key] = '[REDACTED]';
+                continue;
+            }
+
+            $sanitized[$key] = $this->sanitizeProviderResponse($item);
+        }
+
+        return $sanitized;
     }
 
     private function readPath(mixed $data, mixed $path): mixed

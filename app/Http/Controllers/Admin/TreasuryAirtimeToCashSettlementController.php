@@ -133,6 +133,7 @@ class TreasuryAirtimeToCashSettlementController extends Controller
         abort_unless(
             $path !== '' &&
             str_starts_with($path, $prefix) &&
+            !str_contains($path, '..') &&
             Storage::disk('local')->exists($path),
             404
         );

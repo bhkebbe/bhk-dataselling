@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -125,7 +126,9 @@ class AirtimeToCashController extends Controller
                 'message' => 'Receiving details retrieved.',
             ]);
         } catch (\Throwable $exception) {
-            report($exception);
+            Log::warning('Airtime-to-Cash operation failed.', [
+                'exception' => get_class($exception),
+            ]);
 
             return response()->json([
                 'success' => false,
@@ -361,13 +364,17 @@ $transaction->save();
             } catch (\Throwable $submissionException) {
                 // A timeout may mean the provider received the request.
                 // Never retry automatically or assume the claim failed.
-                report($submissionException);
+                Log::warning('Airtime-to-Cash provider submission outcome is uncertain.', [
+                    'transaction_id' => $transaction->id,
+                    'provider_id' => $provider->id,
+                    'exception' => get_class($submissionException),
+                ]);
 
                 $transaction->update([
                     'resolution_note' => 'Provider submission outcome is uncertain. Reconciliation or investigation is required; no wallet credit has been issued.',
                     'provider_response' => [
                         'receiving_details' => $details,
-                        'submission_error' => $submissionException->getMessage(),
+                        'submission_error' => 'Provider submission failed; outcome is uncertain.',
                     ],
                 ]);
             }
@@ -383,11 +390,13 @@ $transaction->save();
                     'Your Airtime-to-Cash claim has been recorded. It will remain pending until the provider confirms receipt.'
                 );
         } catch (\Throwable $exception) {
-            report($exception);
+            Log::warning('Airtime-to-Cash operation failed.', [
+                'exception' => get_class($exception),
+            ]);
 
             return back()
                 ->withInput()
-                ->with('error', $exception->getMessage());
+                ->with('error', 'The Airtime-to-Cash operation could not be completed. Please review the transaction and try again.');
         }
     }
 
@@ -736,7 +745,7 @@ $transaction->save();
 
             return back()->with(
                 'error',
-                $exception->getMessage()
+                'The Airtime-to-Cash operation could not be completed. Please review the transaction and try again.'
             );
         }
     }
@@ -844,7 +853,7 @@ $transaction->save();
 
             return back()->with(
                 'error',
-                $exception->getMessage()
+                'The Airtime-to-Cash operation could not be completed. Please review the transaction and try again.'
             );
         }
     }

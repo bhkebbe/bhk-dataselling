@@ -3,6 +3,7 @@
 namespace App\Services\AirtimeToCash\Providers;
 
 use App\Models\AirtimeToCashProvider;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -57,7 +58,7 @@ class AirtimeToCashProviderHealthMonitor
         } catch (Throwable $exception) {
             Log::warning('Airtime-to-Cash health adapter resolution failed.', [
                 'provider_id' => $provider->id,
-                'reason' => $exception->getMessage(),
+                'exception' => get_class($exception),
             ]);
 
             return $this->recordFailure($provider, null);
@@ -126,7 +127,7 @@ class AirtimeToCashProviderHealthMonitor
                 Log::warning('Airtime-to-Cash network health check failed.', [
                     'provider_id' => $provider->id,
                     'network' => $networkConfiguration->network,
-                    'reason' => $exception->getMessage(),
+                    'exception' => get_class($exception),
                 ]);
             }
         }
@@ -139,15 +140,21 @@ class AirtimeToCashProviderHealthMonitor
             $attemptedNetworks > 0
             && $successfulNetworks === $attemptedNetworks
         ) {
-            $provider->forceFill([
-                'health_status' => 'healthy',
-                'last_health_check_at' => now(),
-                'consecutive_failures' => 0,
-                'average_response_ms' => $this->rollingAverage(
-                    $provider->average_response_ms,
-                    $averageResponse
-                ),
-            ])->save();
+            DB::transaction(function () use ($provider, $averageResponse) {
+                $locked = AirtimeToCashProvider::query()
+                    ->lockForUpdate()
+                    ->findOrFail($provider->id);
+
+                $locked->forceFill([
+                    'health_status' => 'healthy',
+                    'last_health_check_at' => now(),
+                    'consecutive_failures' => 0,
+                    'average_response_ms' => $this->rollingAverage(
+                        $locked->average_response_ms,
+                        $averageResponse
+                    ),
+                ])->save();
+            });
 
             return 'healthy';
         }
@@ -159,23 +166,29 @@ class AirtimeToCashProviderHealthMonitor
         AirtimeToCashProvider $provider,
         ?int $responseTime
     ): string {
-        $failures = (int) $provider->consecutive_failures + 1;
+        return DB::transaction(function () use ($provider, $responseTime) {
+            $locked = AirtimeToCashProvider::query()
+                ->lockForUpdate()
+                ->findOrFail($provider->id);
 
-        $status = $failures >= 3
-            ? 'unavailable'
-            : 'degraded';
+            $failures = (int) $locked->consecutive_failures + 1;
 
-        $provider->forceFill([
-            'health_status' => $status,
-            'last_health_check_at' => now(),
-            'consecutive_failures' => $failures,
-            'average_response_ms' => $this->rollingAverage(
-                $provider->average_response_ms,
-                $responseTime
-            ),
-        ])->save();
+            $status = $failures >= 3
+                ? 'unavailable'
+                : 'degraded';
 
-        return $status;
+            $locked->forceFill([
+                'health_status' => $status,
+                'last_health_check_at' => now(),
+                'consecutive_failures' => $failures,
+                'average_response_ms' => $this->rollingAverage(
+                    $locked->average_response_ms,
+                    $responseTime
+                ),
+            ])->save();
+
+            return $status;
+        });
     }
 
     private function rollingAverage(mixed $previous, ?int $current): ?int

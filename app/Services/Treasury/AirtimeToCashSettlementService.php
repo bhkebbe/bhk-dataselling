@@ -3,6 +3,7 @@
 namespace App\Services\Treasury;
 
 use App\Models\AirtimeToCashTransaction;
+use App\Models\ChartOfAccount;
 use App\Models\JournalEntry;
 use App\Models\TreasuryAirtimeToCashSettlement;
 use App\Models\TreasuryBankTransaction;
@@ -49,6 +50,7 @@ class AirtimeToCashSettlementService
             !$evidencePath ||
             strlen($evidencePath) > 500 ||
             !str_starts_with($evidencePath, 'treasury/airtime-to-cash-settlements/') ||
+            str_contains($evidencePath, '..') ||
             !Storage::disk('local')->exists($evidencePath)
         ) {
             throw ValidationException::withMessages([
@@ -255,6 +257,7 @@ class AirtimeToCashSettlementService
             if (
                 $evidencePath === '' ||
                 !str_starts_with($evidencePath, 'treasury/airtime-to-cash-settlements/') ||
+            str_contains($evidencePath, '..') ||
                 !Storage::disk('local')->exists($evidencePath)
             ) {
                 throw ValidationException::withMessages([

@@ -242,6 +242,21 @@ class AirtimeToCashProviderController extends Controller
             $errors[] = 'An API secret or password is required for Basic authentication.';
         }
 
+        if (in_array($authType, ['token', 'api_key'], true)) {
+            $authHeader = $auth['header'] ?? ($authType === 'token' ? 'Authorization' : 'X-API-Key');
+
+            if (! is_string($authHeader) || ! $this->isSafeActivationHeaderName($authHeader)) {
+                $errors[] = 'The configured authentication header name is invalid or restricted.';
+            }
+        }
+
+        if (isset($auth['prefix']) && (
+            ! is_scalar($auth['prefix'])
+            || preg_match('/[\\r\\n\\x00]/', (string) $auth['prefix'])
+        )) {
+            $errors[] = 'The configured authentication header prefix contains invalid characters.';
+        }
+
         $endpoints = is_array($api['endpoints'] ?? null)
             ? $api['endpoints']
             : [];
@@ -252,6 +267,28 @@ class AirtimeToCashProviderController extends Controller
             if (! is_array($endpoint) || blank($endpoint['path'] ?? null)) {
                 $errors[] = "The {$endpointName} endpoint path is required.";
                 continue;
+            }
+
+            if (! $this->isSafeActivationEndpointPath((string) $endpoint['path'])) {
+                $errors[] = "The {$endpointName} endpoint path contains unsafe URL characters or path segments.";
+            }
+
+            $endpointHeaders = $endpoint['headers'] ?? [];
+
+            if (! is_array($endpointHeaders)) {
+                $errors[] = "The {$endpointName} endpoint headers must be configured as a key-value object.";
+            } else {
+                foreach ($endpointHeaders as $headerName => $headerValue) {
+                    if (
+                        ! is_string($headerName)
+                        || ! $this->isSafeActivationHeaderName($headerName)
+                        || ! is_scalar($headerValue)
+                        || preg_match('/[\\r\\n\\x00]/', (string) $headerValue)
+                    ) {
+                        $errors[] = "The {$endpointName} endpoint contains an invalid or restricted HTTP header.";
+                        break;
+                    }
+                }
             }
 
             $method = strtoupper(trim((string) ($endpoint['method'] ?? 'GET')));
@@ -321,14 +358,37 @@ class AirtimeToCashProviderController extends Controller
 
         if ($enabledNetworks->isEmpty()) {
             $errors[] = 'At least one provider network must be configured and enabled.';
-        } else {
-            $hasNetworkMapping = $enabledNetworks->contains(
-                fn ($network) => is_array($network->configuration)
-                    && $network->configuration !== []
-            );
+        } elseif (($api['enabled'] ?? false) === true) {
+            foreach ($enabledNetworks as $network) {
+                $networkConfiguration = is_array($network->configuration)
+                    ? $network->configuration
+                    : [];
 
-            if (! $hasNetworkMapping) {
-                $errors[] = 'At least one enabled network must contain its provider-specific network mapping.';
+                $requiredVariables = [];
+
+                foreach (['details', 'submit'] as $endpointName) {
+                    $endpoint = $api['endpoints'][$endpointName] ?? [];
+
+                    if (is_array($endpoint)) {
+                        $requiredVariables = array_merge(
+                            $requiredVariables,
+                            $this->networkVariablesRequiredByEndpoint(
+                                $endpoint,
+                                $endpointName
+                            )
+                        );
+                    }
+                }
+
+                foreach (array_unique($requiredVariables) as $variable) {
+                    $value = $variable === 'network'
+                        ? $network->network
+                        : ($networkConfiguration[$variable] ?? null);
+
+                    if (! is_scalar($value) || trim((string) $value) === '') {
+                        $errors[] = "The {$network->network} network is missing its required provider mapping: {$variable}.";
+                    }
+                }
             }
         }
 
@@ -337,6 +397,111 @@ class AirtimeToCashProviderController extends Controller
                 'provider_activation' => $errors,
             ]);
         }
+    }
+
+    private function networkVariablesRequiredByEndpoint(
+        array $endpoint,
+        string $endpointName
+    ): array {
+        $builtInVariables = $endpointName === 'details'
+            ? ['network']
+            : [
+                'network',
+                'phone_number',
+                'phone',
+                'amount',
+                'airtime_amount',
+                'reference',
+                'customer_reference',
+                'receiving_number',
+                'receiving_phone',
+                'receiving_name',
+                'receiving_account',
+            ];
+
+        $variables = [];
+
+        $collect = function (mixed $value) use (&$collect, &$variables, $builtInVariables): void {
+            if (is_array($value)) {
+                foreach ($value as $item) {
+                    $collect($item);
+                }
+
+                return;
+            }
+
+            if (! is_string($value)) {
+                return;
+            }
+
+            if (preg_match_all(
+                '/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/',
+                $value,
+                $matches
+            )) {
+                foreach ($matches[1] as $variable) {
+                    if (! in_array($variable, $builtInVariables, true)) {
+                        $variables[] = $variable;
+                    }
+                }
+            }
+        };
+
+        foreach (['path', 'headers', 'query', 'body'] as $field) {
+            $collect($endpoint[$field] ?? null);
+        }
+
+        return array_values(array_unique($variables));
+    }
+
+    private function isSafeActivationEndpointPath(string $path): bool
+    {
+        $path = trim($path);
+
+        if (
+            $path === ''
+            || str_starts_with($path, '//')
+            || preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)
+            || preg_match('~[?#\\\\\x00-\x1F\x7F]~', $path)
+        ) {
+            return false;
+        }
+
+        foreach (explode('/', ltrim($path, '/')) as $segment) {
+            $decoded = $segment;
+
+            for ($i = 0; $i < 3; $i++) {
+                $next = rawurldecode($decoded);
+
+                if ($next === $decoded) {
+                    break;
+                }
+
+                $decoded = $next;
+            }
+
+            if (
+                $decoded === '.' || $decoded === '..'
+                || str_contains($decoded, '/') || str_contains($decoded, '\\')
+                || preg_match('~[\x00-\x1F\x7F?#]~', $decoded)
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function isSafeActivationHeaderName(string $name): bool
+    {
+        $lower = strtolower($name);
+
+        return preg_match("/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/D", $name) === 1
+            && ! in_array($lower, [
+                'host', 'content-length', 'transfer-encoding',
+                'connection', 'proxy-authorization', 'proxy-connection',
+            ], true)
+            && ! str_starts_with($lower, 'proxy-');
     }
 
     private function normalizeActivationStatuses(mixed $statuses): array
@@ -361,6 +526,13 @@ class AirtimeToCashProviderController extends Controller
             return back()->with(
                 'error',
                 'This provider cannot be deleted because it has transaction history. Disable it instead.'
+            );
+        }
+
+        if ($provider->balanceHistories()->exists()) {
+            return back()->with(
+                'error',
+                'This provider cannot be deleted because it has balance history. Disable it instead to preserve financial records.'
             );
         }
 

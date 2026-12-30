@@ -22,11 +22,17 @@ class ReconcileAirtimeToCashTransactions extends Command
     ): int {
         $limit = max(1, min(500, (int) $this->option('limit')));
 
+        $claimCutoff = now()->subMinutes(10);
+
         $transactions = AirtimeToCashTransaction::query()
             ->with(['providerRecord', 'user'])
             ->where('status', 'pending')
             ->whereNotNull('provider_id')
             ->whereNotNull('provider_reference')
+            ->where(function ($query) use ($claimCutoff) {
+                $query->whereNull('last_status_checked_at')
+                    ->orWhere('last_status_checked_at', '<=', $claimCutoff);
+            })
             ->orderBy('last_status_checked_at')
             ->orderBy('id')
             ->limit($limit)
@@ -49,6 +55,26 @@ class ReconcileAirtimeToCashTransactions extends Command
             if (! $provider) {
                 $skipped++;
                 $this->warn("Skipped {$transaction->reference}: provider record is unavailable.");
+                continue;
+            }
+
+            // Atomically claim this transaction before making an external request.
+            // Another reconciliation process can claim it only after this lease expires.
+            $claimedAt = now();
+
+            $claimed = AirtimeToCashTransaction::query()
+                ->whereKey($transaction->id)
+                ->where('status', 'pending')
+                ->where(function ($query) use ($claimCutoff) {
+                    $query->whereNull('last_status_checked_at')
+                        ->orWhere('last_status_checked_at', '<=', $claimCutoff);
+                })
+                ->update([
+                    'last_status_checked_at' => $claimedAt,
+                ]);
+
+            if ($claimed !== 1) {
+                $skipped++;
                 continue;
             }
 

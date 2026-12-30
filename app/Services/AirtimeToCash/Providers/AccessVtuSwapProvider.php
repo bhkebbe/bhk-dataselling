@@ -40,8 +40,8 @@ class AccessVtuSwapProvider implements AirtimeToCashProviderInterface
             'http_status' => $response->status(),
             'http_successful' => $response->successful(),
             'verified' => false,
-            'details' => $response->json(),
-            'response' => $response->json() ?? $response->body(),
+            'details' => $this->sanitizeProviderResponse($response->json()),
+            'response' => $this->sanitizeProviderResponse($response->json() ?? $response->body()),
         ];
     }
 
@@ -69,17 +69,23 @@ class AccessVtuSwapProvider implements AirtimeToCashProviderInterface
 
         $body = $response->json();
 
+        $providerStatus = is_array($body)
+            ? ($body['Status'] ?? data_get($body, 'data.Status'))
+            : null;
+
+        $providerStatus = $this->sanitizeProviderResponse($providerStatus);
+
         return [
             'provider' => $this->code(),
             'provider_reference' => $providerReference,
-            'provider_status' => is_array($body)
-                ? ($body['Status'] ?? data_get($body, 'data.Status'))
+            'provider_status' => is_scalar($providerStatus)
+                ? $providerStatus
                 : null,
             'http_status' => $response->status(),
             'http_successful' => $response->successful(),
             'verified' => false,
             'message' => 'Provider response received; final Airtime Swap status rules are not yet verified.',
-            'response' => $body ?? $response->body(),
+            'response' => $this->sanitizeProviderResponse($body ?? $response->body()),
         ];
     }
 
@@ -112,6 +118,49 @@ class AccessVtuSwapProvider implements AirtimeToCashProviderInterface
         }
 
         return $configuration->configuration ?? [];
+    }
+
+    private function sanitizeProviderResponse(mixed $value): mixed
+    {
+        $secrets = array_filter([
+            trim((string) $this->provider->api_key),
+            trim((string) $this->provider->api_secret),
+        ], static fn (string $secret): bool => $secret !== '');
+
+        if (is_string($value)) {
+            return $secrets === []
+                ? $value
+                : str_replace($secrets, '[REDACTED]', $value);
+        }
+
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $sanitized = [];
+
+        foreach ($value as $key => $item) {
+            $normalizedKey = strtolower(
+                str_replace([' ', '-', '.'], '_', (string) $key)
+            );
+
+            if (
+                str_contains($normalizedKey, 'authorization')
+                || str_contains($normalizedKey, 'cookie')
+                || str_contains($normalizedKey, 'password')
+                || str_contains($normalizedKey, 'secret')
+                || str_contains($normalizedKey, 'token')
+                || str_contains($normalizedKey, 'credential')
+                || str_contains($normalizedKey, 'api_key')
+            ) {
+                $sanitized[$key] = '[REDACTED]';
+                continue;
+            }
+
+            $sanitized[$key] = $this->sanitizeProviderResponse($item);
+        }
+
+        return $sanitized;
     }
 
     private function request()

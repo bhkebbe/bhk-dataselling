@@ -187,14 +187,29 @@ class HistoricalCorrectionExecutor
             } catch (Throwable $exception) {
                 $results['failed']++;
 
+                $safeError = (
+                    $exception instanceof RuntimeException
+                    && ! $exception instanceof \Illuminate\Database\QueryException
+                    && ! $exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException
+                )
+                    ? $exception->getMessage()
+                    : 'Execution failed because of an internal error. Please contact technical support.';
+
                 $results['items'][] = [
                     'item_id' => $item->id,
                     'correction_reference' => $item->correction_reference,
                     'status' => 'failed',
-                    'error' => $exception->getMessage(),
+                    'error' => $safeError,
                 ];
 
-                report($exception);
+                \Illuminate\Support\Facades\Log::warning(
+                    'Historical correction item execution failed.',
+                    [
+                        'item_id' => $item->id,
+                        'correction_reference' => $item->correction_reference,
+                        'exception' => get_class($exception),
+                    ]
+                );
             }
         }
 

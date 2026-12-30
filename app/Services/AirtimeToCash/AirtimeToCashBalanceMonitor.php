@@ -7,6 +7,7 @@ use App\Services\AirtimeToCash\Providers\AirtimeToCashBalanceProviderInterface;
 use App\Services\AirtimeToCash\Providers\AirtimeToCashProviderRegistry;
 use App\Services\AirtimeToCash\Providers\GenericRestAirtimeToCashProvider;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class AirtimeToCashBalanceMonitor
@@ -130,7 +131,10 @@ class AirtimeToCashBalanceMonitor
                 }
             }
         } catch (Throwable $exception) {
-            report($exception);
+            Log::warning('Airtime-to-Cash balance check failed.', [
+                'provider_id' => $provider->id,
+                'exception' => get_class($exception),
+            ]);
 
             $outcome = [
                 'status' => 'unavailable',

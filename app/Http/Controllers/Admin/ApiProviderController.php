@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ApiProvider;
 use App\Models\ApiProviderService;
+use App\Services\Providers\ProviderBalanceService;
+use App\Services\Providers\ProviderAccountMonitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -244,6 +246,66 @@ class ApiProviderController extends Controller
     /**
      * Delete a provider only when it has no service assignments.
      */
+
+    /**
+     * Check AccessVTU API connectivity using the approved read-only monitor.
+     */
+    public function checkAccessVtuConnection(
+        ApiProvider $provider,
+        ProviderAccountMonitor $monitor
+    ): RedirectResponse {
+        if (strtolower((string) $provider->code) !== 'accessvtu') {
+            return back()->with('error', 'This action is only available for AccessVTU.');
+        }
+
+        $result = $monitor->check($provider);
+
+        if (($result['health'] ?? null) === 'healthy') {
+            return back()->with(
+                'success',
+                'AccessVTU connection successful. Data catalogue is reachable and valid.'
+            );
+        }
+
+        return back()->with(
+            'error',
+            'AccessVTU connection check failed: '
+            . ($result['message'] ?? 'Unable to verify provider connection.')
+        );
+    }
+
+    /**
+     * Refresh and persist the verified AccessVTU wallet balance.
+     */
+    public function refreshAccessVtuBalance(
+        ApiProvider $provider,
+        ProviderBalanceService $balanceService
+    ): RedirectResponse {
+        if (strtolower((string) $provider->code) !== 'accessvtu') {
+            return back()->with('error', 'This action is only available for AccessVTU.');
+        }
+
+        $result = $balanceService->refreshAccessVtuBalance();
+
+        if (($result['verified'] ?? false) !== true) {
+            return back()->with(
+                'error',
+                'AccessVTU wallet balance could not be verified. '
+                . 'The previous balance has not been treated as current.'
+            );
+        }
+
+        $message = 'AccessVTU wallet balance verified: ₦'
+            . number_format((float) $result['balance'], 2);
+
+        if (($result['cashback_verified'] ?? false) === true) {
+            $message .= ' | Cashback: ₦'
+                . number_format((float) $result['cashback_balance'], 2);
+        }
+
+        return back()->with('success', $message);
+    }
+
     public function destroy(ApiProvider $provider): RedirectResponse
     {
         if ($provider->services()->exists()) {

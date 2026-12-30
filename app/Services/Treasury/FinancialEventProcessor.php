@@ -173,7 +173,7 @@ class FinancialEventProcessor
                         'source_id' => $sourceId,
                         'processing_status' => 'failed',
                         'attempts' => 1,
-                        'last_error' => mb_substr($exception->getMessage(), 0, 60000),
+                        'last_error' => 'Financial event processing failed. Review application logs for technical details.',
                     ]);
 
                     return;
@@ -202,7 +202,7 @@ class FinancialEventProcessor
                 $event->forceFill([
                     'processing_status' => 'failed',
                     'attempts' => (int) $event->attempts + 1,
-                    'last_error' => mb_substr($exception->getMessage(), 0, 60000),
+                    'last_error' => 'Financial event processing failed. Review application logs for technical details.',
                 ])->save();
             }, 3);
         } catch (Throwable $recordingException) {

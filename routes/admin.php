@@ -116,6 +116,16 @@ Route::put('/providers/{provider}', [
     'update',
 ])->name('providers.update');
 
+Route::post('/providers/{provider}/check-connection', [
+    ApiProviderController::class,
+    'checkAccessVtuConnection',
+])->name('providers.check-connection');
+
+Route::post('/providers/{provider}/refresh-balance', [
+    ApiProviderController::class,
+    'refreshAccessVtuBalance',
+])->name('providers.refresh-balance');
+
 Route::patch('/providers/{provider}/toggle', [
     ApiProviderController::class,
     'toggle',
