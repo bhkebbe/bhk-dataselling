@@ -94,13 +94,13 @@
             <div
                 class="flex h-11 w-11 shrink-0 items-center
                        justify-center overflow-hidden
-                       rounded-xl bg-slate-900 shadow-sm"
+                       rounded-full bg-slate-900 shadow-sm"
             >
 
                 <img
                     src="{{ asset('images/bhklogo.jpg') }}"
                     alt="BHK DataSelling"
-                    class="h-full w-full object-cover"
+                    class="h-full w-full rounded-full object-cover"
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                 >
 
@@ -179,7 +179,7 @@
         <a
             href="{{ route('dashboard') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('dashboard')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -227,7 +227,7 @@
         <a
             href="{{ route('airtime') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('airtime')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -254,7 +254,7 @@
         <a
             href="{{ route('data') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('data')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -281,7 +281,7 @@
         <a
             href="{{ route('cable') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('cable')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -308,7 +308,7 @@
         <a
             href="{{ route('electricity') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('electricity*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -335,7 +335,7 @@
         <a
             href="{{ route('epins') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('epins*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -362,7 +362,7 @@
         <a
             href="{{ route('airtime-to-cash') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('airtime-to-cash*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -399,7 +399,7 @@
         <a
             href="{{ route('transactions') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('transactions*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -426,7 +426,7 @@
         <a
             href="{{ route('earnings') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('earnings*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -453,7 +453,7 @@
         <a
             href="{{ route('referrals') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold transition
                    {{ request()->routeIs('referrals*')
                         ? 'bg-slate-900 text-white shadow-sm'
@@ -480,7 +480,7 @@
         <a
             href="{{ route('profile.edit') }}"
             class="group mb-1 flex items-center gap-3
-                   rounded-xl px-3 py-2.5 text-sm
+                   rounded-full px-3 py-2.5 text-sm
                    font-semibold text-slate-600 transition
                    hover:bg-slate-100 hover:text-slate-900"
         >
@@ -511,7 +511,7 @@
     <button
         type="submit"
         class="customer-logout-button group flex w-full
-               items-center gap-3 rounded-xl px-3 py-2.5
+               items-center gap-3 rounded-full px-3 py-2.5
                text-sm font-semibold text-red-600
                transition hover:bg-red-50
                disabled:cursor-not-allowed
@@ -617,7 +617,7 @@
             <button
                 type="submit"
                 class="customer-logout-button group flex w-full
-                       items-center gap-3 rounded-xl
+                       items-center gap-3 rounded-full
                        border border-red-100
                        bg-white px-3 py-3
                        text-sm font-bold text-red-600
@@ -633,7 +633,7 @@
                 <span
                     class="customer-logout-icon flex h-10 w-10
                            shrink-0 items-center justify-center
-                           rounded-xl bg-red-50 text-red-500
+                           rounded-full bg-red-50 text-red-500
                            group-hover:bg-red-100"
                 >
                     <i
@@ -647,7 +647,7 @@
                 <span
                     class="customer-logout-spinner hidden h-10 w-10
                            shrink-0 items-center justify-center
-                           rounded-xl bg-red-50 text-red-500"
+                           rounded-full bg-red-50 text-red-500"
                     aria-hidden="true"
                 >
                     <svg
@@ -740,7 +740,7 @@
                     aria-expanded="false"
                     class="flex h-10 w-10 shrink-0
                            items-center justify-center
-                           rounded-xl border border-slate-200
+                           rounded-full border border-slate-200
                            bg-white text-slate-600 shadow-sm
                            transition hover:bg-slate-50
                            hover:text-slate-900 lg:hidden"
@@ -767,7 +767,7 @@
                         <img
                             src="{{ asset('images/bhklogo.jpg') }}"
                             alt="BHK DataSelling"
-                            class="h-full w-full object-cover"
+                            class="h-full w-full rounded-full object-cover"
                         >
 
                     </div>
@@ -820,7 +820,7 @@
                         aria-expanded="false"
                         aria-haspopup="true"
                         class="flex items-center gap-2
-                               rounded-xl px-2 py-2
+                               rounded-full px-2 py-2
                                transition hover:bg-slate-50"
                     >
 
@@ -943,7 +943,7 @@
                             <a
                                 href="{{ route('profile.edit') }}"
                                 class="flex items-center gap-3
-                                       rounded-xl px-3 py-2.5
+                                       rounded-full px-3 py-2.5
                                        text-sm font-medium
                                        text-slate-600
                                        hover:bg-slate-50
@@ -976,7 +976,7 @@
                                     type="submit"
                                     class="customer-logout-button group flex w-full
                                            items-center gap-3
-                                           rounded-xl px-3 py-2.5
+                                           rounded-full px-3 py-2.5
                                            text-sm font-semibold
                                            text-red-600 transition
                                            hover:bg-red-50
