@@ -98,7 +98,7 @@
             >
 
                 <img
-                    src="{{ asset('images/bhk.png') }}"
+                    src="{{ asset('images/bhklogo.jpg') }}"
                     alt="BHK DataSelling"
                     class="h-full w-full object-cover"
                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
@@ -765,7 +765,7 @@
                     >
 
                         <img
-                            src="{{ asset('images/bhk.png') }}"
+                            src="{{ asset('images/bhklogo.jpg') }}"
                             alt="BHK DataSelling"
                             class="h-full w-full object-cover"
                         >

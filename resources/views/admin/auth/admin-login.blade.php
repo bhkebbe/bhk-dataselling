@@ -945,7 +945,7 @@
                     >
 
                         <img
-                            src="{{ asset('images/bhk.png') }}"
+                            src="{{ asset('images/bhklogo.jpg') }}"
                             alt="BHK DataSelling Logo"
                             class="logo"
                         >
@@ -1117,7 +1117,7 @@
                         <a href="{{ url('/') }}">
 
                             <img
-                                src="{{ asset('images/bhk.png') }}"
+                                src="{{ asset('images/bhklogo.jpg') }}"
                                 alt="BHK DataSelling Logo"
                             >
 

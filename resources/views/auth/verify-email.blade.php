@@ -360,7 +360,7 @@
 
     <header class="topbar">
         <a href="{{ url('/') }}" class="brand">
-            <img src="{{ asset('images/bhk.png') }}" alt="BHK DataSelling Logo">
+            <img src="{{ asset('images/bhklogo.jpg') }}" alt="BHK DataSelling Logo">
             <span>
                 <span class="brand-name">BHK DataSelling</span>
                 <span class="brand-subtitle">BUSINESS CENTRE</span>

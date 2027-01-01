@@ -64,7 +64,7 @@
                class="flex items-center gap-3 min-w-0">
 
                 <img
-                    src="{{ asset('images/bhk.png') }}"
+                    src="{{ asset('images/bhklogo.jpg') }}"
                     alt="BHK DataSelling Logo"
                     class="h-11 w-11 rounded-xl
                            object-cover shadow-sm shrink-0"
@@ -488,7 +488,7 @@
                           min-w-0">
 
                     <img
-                        src="{{ asset('images/bhk.png') }}"
+                        src="{{ asset('images/bhklogo.jpg') }}"
                         alt="BHK DataSelling Logo"
                         class="h-10 w-10 rounded-xl
                                object-cover shadow-sm

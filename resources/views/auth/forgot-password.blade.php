@@ -68,7 +68,7 @@
                 >
 
                     <img
-                        src="{{ asset('images/bhk.png') }}"
+                        src="{{ asset('images/bhklogo.jpg') }}"
                         alt="BHK DataSelling"
                         class="h-full w-full object-cover"
                     >
@@ -180,7 +180,7 @@
                     >
 
                         <img
-                            src="{{ asset('images/bhk.png') }}"
+                            src="{{ asset('images/bhklogo.jpg') }}"
                             alt="BHK DataSelling"
                             class="h-full w-full object-cover"
                         >

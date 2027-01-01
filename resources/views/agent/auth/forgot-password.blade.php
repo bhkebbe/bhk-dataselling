@@ -140,7 +140,7 @@
 <div class="auth-card">
 
     <img
-        src="{{ asset('images/bhk.png') }}"
+        src="{{ asset('images/bhklogo.jpg') }}"
         alt="BHK DataSelling Logo"
         class="logo"
     >
