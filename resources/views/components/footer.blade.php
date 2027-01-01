@@ -18,7 +18,7 @@
 
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg">
                        <img
-                src="{{ asset('images/sslogo.jpeg') }}"
+                src="{{ asset('images/bhk.png') }}"
                 alt="BHK DataSellingD Logo"
                 class="h-11 w-11 rounded-xl object-cover shadow-sm"
             > </div>

@@ -41,7 +41,7 @@
 
                <div>
     <img
-        src="{{ asset('images/sslogo.jpeg') }}"
+        src="{{ asset('images/bhk.png') }}"
         alt="BHK DataSelling Logo"
         class="h-11 w-11 rounded-xl object-cover shadow-sm"
     >

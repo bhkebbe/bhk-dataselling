@@ -310,7 +310,7 @@
 
                                 {{ $transaction->type === 'credit' ? '+' : '-' }}
 
-                                â‚¦{{ number_format((float) $transaction->amount, 2) }}
+                                &#8358;{{ number_format((float) $transaction->amount, 2) }}
 
                             </p>
 
@@ -361,7 +361,7 @@
 </section>
 
 
-{-- FUND WALLET MODAL --}
+{{-- FUND WALLET MODAL --}}
 <div
     id="fundWalletModal"
     class="fixed inset-0 z-[100] hidden overflow-y-auto"

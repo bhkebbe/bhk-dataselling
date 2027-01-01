@@ -83,7 +83,7 @@
             >
 
                 <img
-                    src="{{ asset('images/sslogo.jpeg') }}"
+                    src="{{ asset('images/bhk.png') }}"
                     alt="BHK DataSelling Logo"
                     class="h-11 w-11 shrink-0 rounded-xl
                            object-cover shadow-sm"
@@ -774,7 +774,7 @@
                 >
 
                     <img
-                        src="{{ asset('images/sslogo.jpeg') }}"
+                        src="{{ asset('images/bhk.png') }}"
                         alt="BHK DataSelling"
                         class="h-9 w-9 shrink-0 rounded-xl object-cover"
                     >

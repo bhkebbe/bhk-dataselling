@@ -8,6 +8,9 @@ use App\Services\Finance\BusinessFinancialService;
 use App\Services\Treasury\ServiceTransactionAccountingService;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Notifications\TransactionNotification;
+use Throwable;
 use RuntimeException;
 
 class AirtimeTransactionProcessor
@@ -43,7 +46,8 @@ class AirtimeTransactionProcessor
             );
         }
 
-        return DB::transaction(function () use (
+        $shouldNotify = false;
+        $result = DB::transaction(function () use (&$shouldNotify,
             $transaction,
             $outcome,
             $providerDetails
@@ -246,6 +250,7 @@ class AirtimeTransactionProcessor
                 );
 
                 $this->treasuryAccounting->recordDelivery($locked, 'airtime');
+                $shouldNotify = true;
 
                 return $locked->fresh();
             }
@@ -291,6 +296,27 @@ class AirtimeTransactionProcessor
             return $locked->fresh();
 
         }, 5);
+
+        if ($shouldNotify) {
+            try {
+                $result->loadMissing('user');
+                if ($result->user) {
+                    $result->user->notify(new TransactionNotification(
+                        'Airtime purchase successful',
+                        'Your ' . strtoupper((string) $result->network) . ' airtime purchase of ₦' . number_format((float) ($result->charged_amount ?: $result->amount), 2) . ' for ' . (string) $result->phone_number . ' was successfully delivered.',
+                        'success'
+                    ));
+                }
+            } catch (Throwable $exception) {
+                Log::warning('Airtime transaction notification failed.', [
+                    'airtime_transaction_id' => $result->id,
+                    'user_id' => $result->user_id,
+                    'exception' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        return $result;
     }
 
     /**

@@ -35,7 +35,7 @@
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
 
             <img
-                src="{{ asset('images/sslogo.jpeg') }}"
+                src="{{ asset('images/bhk.png') }}"
                 alt="SSAHMA"
                 class="h-11 w-11 rounded-xl object-cover shadow-sm"
             >

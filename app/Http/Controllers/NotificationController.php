@@ -58,8 +58,8 @@ class NotificationController extends Controller
     public function readAll(Request $request): RedirectResponse
     {
         $request->user()
-            ->unreadNotifications
-            ->markAsRead();
+            ->unreadNotifications()
+            ->update(['read_at' => now()]);
 
         return redirect()
             ->route($this->notificationRoutePrefix($request) . 'notifications')

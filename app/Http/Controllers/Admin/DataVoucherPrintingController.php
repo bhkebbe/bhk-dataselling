@@ -85,6 +85,7 @@ class DataVoucherPrintingController extends Controller
         $availableCount = DataVoucher::query()->where('status', 'in_stock')->count();
         $reservedCount = DataVoucher::query()->where('status', 'reserved')->count();
         $soldCount = DataVoucher::query()->where('status', 'sold')->count();
+        $redeemedCount = DataVoucher::query()->where('status', 'redeemed')->count();
         $batchCount = DataVoucherStockBatch::query()->count();
         $supplierCount = DataVoucherSupplier::query()->where('is_active', true)->count();
         $productCount = DataVoucherProduct::query()->where('is_active', true)->count();
@@ -102,6 +103,7 @@ class DataVoucherPrintingController extends Controller
             'availableCount',
             'reservedCount',
             'soldCount',
+            'redeemedCount',
             'batchCount',
             'supplierCount',
             'productCount',
@@ -118,7 +120,7 @@ class DataVoucherPrintingController extends Controller
         $status = $request->query('status');
         $productId = $request->query('product_id');
 
-        if (!in_array($status, ['', 'in_stock', 'reserved', 'sold', 'void'], true)) {
+        if (!in_array($status, ['', 'in_stock', 'reserved', 'sold', 'redeemed', 'void'], true)) {
             $status = '';
         }
 
@@ -209,6 +211,7 @@ class DataVoucherPrintingController extends Controller
             'available' => DataVoucher::query()->where('status', 'in_stock')->count(),
             'reserved' => DataVoucher::query()->where('status', 'reserved')->count(),
             'sold' => DataVoucher::query()->where('status', 'sold')->count(),
+            'redeemed' => DataVoucher::query()->where('status', 'redeemed')->count(),
             'void' => DataVoucher::query()->where('status', 'void')->count(),
         ];
 

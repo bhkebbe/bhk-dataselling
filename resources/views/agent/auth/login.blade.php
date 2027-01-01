@@ -182,7 +182,7 @@
                         group-hover:scale-105">
 
                 <img
-                    src="{{ asset('images/sslogo.jpeg') }}"
+                    src="{{ asset('images/bhk.png') }}"
                     alt="BHK DataSelling Logo"
                     class="h-full w-full object-cover"
                 >

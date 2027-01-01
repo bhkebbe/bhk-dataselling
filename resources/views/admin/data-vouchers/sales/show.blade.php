@@ -93,7 +93,7 @@
                                 <td class="px-5 py-4 text-slate-500">{{ $item->validity ?: '—' }}</td>
                                 <td class="px-5 py-4 text-slate-700">₦{{ number_format((float)$item->unit_price, 2) }}</td>
                                 <td class="px-5 py-4">
-                                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $item->voucher?->status === 'sold' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $item->voucher?->status === 'redeemed' ? 'bg-emerald-100 text-emerald-800' : ($item->voucher?->status === 'sold' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800') }}">
                                         {{ ucfirst(str_replace('_', ' ', $item->voucher?->status ?? 'unavailable')) }}
                                     </span>
                                 </td>

@@ -64,7 +64,7 @@
                class="flex items-center gap-3 min-w-0">
 
                 <img
-                    src="{{ asset('images/sslogo.jpeg') }}"
+                    src="{{ asset('images/bhk.png') }}"
                     alt="BHK DataSelling Logo"
                     class="h-11 w-11 rounded-xl
                            object-cover shadow-sm shrink-0"
@@ -408,8 +408,8 @@
         Account
     </p>
 
-    <a href="{{ route('profile.edit') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('profile.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+    <a href="{{ route('admin.profile.edit') }}"
+       class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.profile.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
         <i data-lucide="user-round" class="h-5 w-5 shrink-0"></i>
         <span>Profile</span>
     </a>
@@ -488,7 +488,7 @@
                           min-w-0">
 
                     <img
-                        src="{{ asset('images/sslogo.jpeg') }}"
+                        src="{{ asset('images/bhk.png') }}"
                         alt="BHK DataSelling Logo"
                         class="h-10 w-10 rounded-xl
                                object-cover shadow-sm
@@ -612,7 +612,7 @@
 
 
 
-                        <a href="{{ route('profile.edit') }}"
+                        <a href="{{ route('admin.profile.edit') }}"
                            class="flex items-center gap-3
                                   px-4 py-3
                                   hover:bg-gray-50">

@@ -722,8 +722,11 @@ if ($status === 'failed') {
          * This prevents concurrent webhook/callback requests from crediting
          * the same funding twice.
          */
+        $shouldNotify = false;
+
         try {
-            return DB::transaction(function () use (
+            $completedFunding = DB::transaction(function () use (
+                &$shouldNotify,
                 $funding,
                 $reference,
                 $paymentData,
@@ -840,6 +843,8 @@ if ($existingTransaction->status !== 'successful') {
                     ),
                 ]);
 
+                $shouldNotify = true;
+
                 $this->completePaymentLog(
                     $reference,
                     [
@@ -884,6 +889,8 @@ if ($existingTransaction->status !== 'successful') {
                 ),
             ]);
 
+            $shouldNotify = true;
+
             $this->completePaymentLog(
                 $reference,
                 [
@@ -897,6 +904,28 @@ if ($existingTransaction->status !== 'successful') {
 
                 return $lockedFunding;
             });
+
+            if ($shouldNotify && $completedFunding->user) {
+                try {
+                    $completedFunding->user->notify(new TransactionNotification(
+                        'Wallet funded successfully',
+                        'Your BHK wallet has been credited with ₦' .
+                            number_format((float) $completedFunding->amount, 2) . '.',
+                        'success'
+                    ));
+                } catch (Throwable $notificationException) {
+                    Log::warning(
+                        'Paystack wallet funding notification could not be delivered.',
+                        [
+                            'funding_id' => $completedFunding->id,
+                            'user_id' => $completedFunding->user_id,
+                            'exception' => $notificationException->getMessage(),
+                        ]
+                    );
+                }
+            }
+
+            return $completedFunding;
         } catch (Throwable $exception) {
             $this->financialEventProcessor->recordFailure(
                 'paystack.wallet_funding',

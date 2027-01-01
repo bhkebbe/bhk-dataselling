@@ -168,12 +168,18 @@ class ReconcileAccessVtuDataVoucherRedemptions extends Command
                 $verifiedPending = $referenceVerified
                     && ($result['outcome'] ?? null) === 'pending';
 
-                $encodedResponse = json_encode(
-                    $result,
-                    JSON_UNESCAPED_SLASHES
-                    | JSON_INVALID_UTF8_SUBSTITUTE
-                    | JSON_PARTIAL_OUTPUT_ON_ERROR
-                );
+                // Store normalized verification evidence only.
+                // Do not persist the provider's unrestricted response body.
+                $encodedResponse = json_encode([
+                    'provider' => $result['provider'] ?? null,
+                    'provider_reference' => $result['provider_reference'] ?? null,
+                    'outcome' => $result['outcome'] ?? 'unknown',
+                    'provider_status' => $result['provider_status'] ?? null,
+                    'http_status' => $result['http_status'] ?? null,
+                    'http_successful' => ($result['http_successful'] ?? false) === true,
+                    'reference_verified' => ($result['reference_verified'] ?? false) === true,
+                    'checked_at' => $result['checked_at'] ?? now()->toIso8601String(),
+                ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
                 if ($verifiedDelivery) {
                     DB::transaction(function () use (
@@ -193,44 +199,79 @@ class ReconcileAccessVtuDataVoucherRedemptions extends Command
                             );
                         }
 
-                        if ($locked->status === 'delivered') {
-                            // A previous reconciliation already completed it.
-                            $reservationService->markConsumed(
-                                $redemptionId,
-                                $canonicalReference,
-                                'AccessVTU delivery independently verified.'
-                            );
-
-                            return;
-                        }
-
                         if (
-                            $locked->status !== 'submitting'
+                            !is_string($locked->provider_reference)
+                            || trim($locked->provider_reference) === ''
                             || !hash_equals(
-                                trim((string) $locked->provider_reference),
-                                $canonicalReference
+                                $canonicalReference,
+                                trim($locked->provider_reference)
                             )
                         ) {
                             throw new \RuntimeException(
-                                'Voucher state or canonical reference changed during reconciliation.'
+                                'Voucher redemption canonical reference changed during reconciliation.'
+                            );
+                        }
+
+                        if (!in_array($locked->status, ['submitting', 'delivered'], true)) {
+                            throw new \RuntimeException(
+                                'Voucher redemption state changed during reconciliation.'
+                            );
+                        }
+
+                        $voucher = DB::table('data_vouchers')
+                            ->where('id', $locked->voucher_id)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if (!$voucher) {
+                            throw new \RuntimeException(
+                                'The voucher associated with this redemption was not found.'
+                            );
+                        }
+
+                        if (
+                            (int) $voucher->sold_sale_id !== (int) $locked->sale_id
+                        ) {
+                            throw new \RuntimeException(
+                                'Voucher sale ownership does not match the redemption sale.'
+                            );
+                        }
+
+                        if (!in_array($voucher->status, ['sold', 'redeemed'], true)) {
+                            throw new \RuntimeException(
+                                'Voucher inventory status is not eligible for redemption completion.'
                             );
                         }
 
                         $now = now();
 
-                        DB::table('data_voucher_redemptions')
-                            ->where('id', $redemptionId)
+                        // Preserve the original redemption timestamp on retries.
+                        DB::table('data_vouchers')
+                            ->where('id', $voucher->id)
+                            ->where('sold_sale_id', $locked->sale_id)
+                            ->whereIn('status', ['sold', 'redeemed'])
                             ->update([
-                                'status' => 'delivered',
-                                'provider_outcome' => 'delivered',
-                                'provider_response' => $encodedResponse,
-                                'last_checked_at' => $now,
-                                'delivered_at' => $now,
-                                'last_error' => null,
+                                'status' => 'redeemed',
+                                'redeemed_at' => $voucher->redeemed_at ?? $now,
                                 'updated_at' => $now,
                             ]);
 
-                        // Nested transaction: delivery and fund consumption
+                        if ($locked->status === 'submitting') {
+                            DB::table('data_voucher_redemptions')
+                                ->where('id', $redemptionId)
+                                ->where('status', 'submitting')
+                                ->update([
+                                    'status' => 'delivered',
+                                    'provider_outcome' => 'delivered',
+                                    'provider_response' => $encodedResponse,
+                                    'last_checked_at' => $now,
+                                    'delivered_at' => $now,
+                                    'last_error' => null,
+                                    'updated_at' => $now,
+                                ]);
+                        }
+
+                        // Voucher completion and reservation consumption
                         // commit or roll back together.
                         $reservationService->markConsumed(
                             $redemptionId,
@@ -242,7 +283,7 @@ class ReconcileAccessVtuDataVoucherRedemptions extends Command
                     $counts['delivered']++;
 
                     $this->line(
-                        $canonicalReference . ': VERIFIED DELIVERED; reservation consumed.'
+                        $canonicalReference . ': VERIFIED DELIVERED; voucher redeemed; reservation consumed.'
                     );
 
                     continue;

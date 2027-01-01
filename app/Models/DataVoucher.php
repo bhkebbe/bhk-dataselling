@@ -40,6 +40,7 @@ class DataVoucher extends Model
             'reserved_until' => 'datetime',
             'last_print_requested_at' => 'datetime',
             'sold_at' => 'datetime',
+            'redeemed_at' => 'datetime',
         ];
     }
 

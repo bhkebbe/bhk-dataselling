@@ -19,7 +19,7 @@
     <link
         rel="icon"
         type="image/jpeg"
-        href="{{ asset('images/sslogo.jpeg') }}"
+        href="{{ asset('images/bhk.png') }}"
     >
 
     {{-- Google Font --}}
@@ -1471,7 +1471,7 @@
         >
 
             <img
-                src="{{ asset('images/sslogo.jpeg') }}"
+                src="{{ asset('images/bhk.png') }}"
                 alt="BHK DataSelling"
                 class="brand-logo"
             >
@@ -2185,7 +2185,7 @@
                     <div class="visual-orb-inner">
 
                         <img
-                            src="{{ asset('images/sslogo.jpeg') }}"
+                            src="{{ asset('images/bhk.png') }}"
                             alt="BHK DataSelling"
                             class="visual-logo"
                         >

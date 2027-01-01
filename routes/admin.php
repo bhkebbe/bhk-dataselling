@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\DataPlanController;
 use App\Http\Controllers\Admin\DataVoucherPrintingController;
 use App\Http\Controllers\Admin\DataVoucherSaleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WalletManagementController;
 use App\Http\Controllers\Admin\AirtimeToCashProviderController;
 use App\Http\Controllers\Admin\TreasuryOwnerAccountController;
 use App\Http\Controllers\Admin\TreasuryOwnerTransactionController;
@@ -169,6 +170,12 @@ Route::delete('/provider-services/{service}', [
             AdminDashboardController::class,
             'index',
         ])->name('dashboard');
+        // Customer wallet management
+        Route::get('/wallets', [WalletManagementController::class, 'wallets'])
+            ->name('wallet.index');
+
+        Route::get('/wallet-transactions', [WalletManagementController::class, 'index'])
+            ->name('wallet.transactions');
 
         /*
         |--------------------------------------------------------------------------

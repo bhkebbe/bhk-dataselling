@@ -6,9 +6,11 @@ use App\Models\EpinInventory;
 use App\Models\EpinInventoryMovement;
 use App\Models\EpinProduct;
 use App\Models\EpinTransaction;
+use App\Notifications\TransactionNotification;
 use App\Services\Treasury\ServiceTransactionAccountingService;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class EpinInventoryFulfilmentService
@@ -27,7 +29,7 @@ class EpinInventoryFulfilmentService
      */
     public function fulfil(EpinTransaction $transaction): string
     {
-        return DB::transaction(function () use ($transaction): string {
+        $result = DB::transaction(function () use ($transaction): string {
             $lockedTransaction = EpinTransaction::query()
                 ->whereKey($transaction->getKey())
                 ->lockForUpdate()
@@ -158,6 +160,51 @@ class EpinInventoryFulfilmentService
 
             return 'delivered';
         }, 3);
+
+        if (in_array($result, ['delivered', 'refunded'], true)) {
+            $completedTransaction = $transaction->fresh(['user']);
+
+            if ($completedTransaction?->user) {
+                try {
+                    if ($result === 'delivered') {
+                        $completedTransaction->user->notify(
+                            new TransactionNotification(
+                                'E-PIN purchase successful',
+                                'Your E-PIN purchase of ' .
+                                    (int) $completedTransaction->quantity .
+                                    ' PIN(s) was completed successfully. View your purchase history to access your PINs.',
+                                'success'
+                            )
+                        );
+                    } else {
+                        $completedTransaction->user->notify(
+                            new TransactionNotification(
+                                'E-PIN purchase refunded',
+                                'Your E-PIN purchase of ₦' .
+                                    number_format(
+                                        (float) $completedTransaction->amount,
+                                        2
+                                    ) .
+                                    ' was unsuccessful. The full amount has been refunded to your wallet.',
+                                'warning'
+                            )
+                        );
+                    }
+                } catch (\Throwable $notificationException) {
+                    Log::warning(
+                        'E-PIN transaction notification could not be delivered.',
+                        [
+                            'transaction_id' => $completedTransaction->id,
+                            'user_id' => $completedTransaction->user_id,
+                            'result' => $result,
+                            'exception' => $notificationException->getMessage(),
+                        ]
+                    );
+                }
+            }
+        }
+
+        return $result;
     }
 
     /**

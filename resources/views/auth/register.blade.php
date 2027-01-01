@@ -45,7 +45,7 @@
                         <a href="{{ route('home') }}">
 
                             <img
-                                src="{{ asset('images/sslogo.jpeg') }}"
+                                src="{{ asset('images/bhk.png') }}"
                                 alt="{{ config('app.name', 'BHK DataSelling') }}"
                                 class="mx-auto h-16 w-auto rounded-full object-contain"
                             >

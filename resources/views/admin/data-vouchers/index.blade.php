@@ -84,6 +84,7 @@
                     ['label' => 'Available Stock', 'value' => $availableCount, 'icon' => 'package-check', 'style' => 'bg-emerald-100 text-emerald-700'],
                     ['label' => 'Reserved Stock', 'value' => $reservedCount, 'icon' => 'clock-3', 'style' => 'bg-amber-100 text-amber-700'],
                     ['label' => 'Sold Vouchers', 'value' => $soldCount, 'icon' => 'shopping-bag', 'style' => 'bg-indigo-100 text-indigo-700'],
+                    ['label' => 'Redeemed Vouchers', 'value' => $redeemedCount, 'icon' => 'check-circle', 'style' => 'bg-emerald-100 text-emerald-700'],
                 ];
             @endphp
 

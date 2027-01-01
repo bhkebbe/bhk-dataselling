@@ -692,7 +692,7 @@
                     </div>
 
                     <a
-                        href="{{ route('transactions') }}"
+                        href="{{ route('admin.wallet.transactions') }}"
                         class="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-900"
                     >
                         View all
@@ -922,7 +922,7 @@
 
 
                 <a
-                    href="{{ route('transactions') }}"
+                    href="{{ route('admin.wallet.transactions') }}"
                     class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-slate-300 hover:bg-slate-50"
                 >
 
@@ -946,7 +946,7 @@
 
 
                 <a
-                    href="{{ route('wallet') }}"
+                    href="{{ route('admin.wallet.index') }}"
                     class="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-slate-300 hover:bg-slate-50"
                 >
 

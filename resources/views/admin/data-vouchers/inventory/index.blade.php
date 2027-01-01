@@ -28,6 +28,7 @@
                 ['label' => 'Available', 'value' => $inventorySummary['available'], 'icon' => 'package-check'],
                 ['label' => 'Reserved', 'value' => $inventorySummary['reserved'], 'icon' => 'clock-3'],
                 ['label' => 'Sold', 'value' => $inventorySummary['sold'], 'icon' => 'shopping-bag'],
+                ['label' => 'Redeemed', 'value' => $inventorySummary['redeemed'], 'icon' => 'check-circle'],
                 ['label' => 'Voided', 'value' => $inventorySummary['void'], 'icon' => 'ban'],
             ] as $card)
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -70,6 +71,7 @@
                     <option value="in_stock" @selected($status === 'in_stock')>Available</option>
                     <option value="reserved" @selected($status === 'reserved')>Reserved</option>
                     <option value="sold" @selected($status === 'sold')>Sold</option>
+                    <option value="redeemed" @selected($status === 'redeemed')>Redeemed</option>
                     <option value="void" @selected($status === 'void')>Voided</option>
                 </select>
 

@@ -1,4 +1,4 @@
-@extends($routePrefix === 'admin.' ? 'layouts.admin' : ($routePrefix === 'agent.' ? 'layouts.agent' : 'layouts.app'))
+@extends($routePrefix === 'admin.' ? 'layouts.admin' : ($routePrefix === 'agent.' ? 'layouts.agent' : 'layouts.customer'))
 
 @section('content')
 
@@ -41,7 +41,7 @@
                 </div>
             </div>
 
-            @if(auth()->user()->unreadNotifications->count() > 0)
+            @if(auth()->user()->unreadNotifications()->exists())
 
                 <form
                     method="POST"

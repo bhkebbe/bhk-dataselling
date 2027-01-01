@@ -6,10 +6,12 @@ use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransfer;
 use App\Models\WalletTransaction;
+use App\Notifications\TransactionNotification;
 use App\Services\Treasury\FinancialEventProcessor;
 use App\Services\Treasury\JournalPostingService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -48,13 +50,18 @@ class WalletTransferService
             throw new RuntimeException('Only customers and agents can transfer money.');
         }
 
+        $shouldNotify = false;
+
         try {
-            return DB::transaction(function () use (
+            $completedTransfer = DB::transaction(function () use (
+                &$shouldNotify,
                 $sender,
                 $recipient,
                 $amountInKobo,
                 $idempotencyKey
             ) {
+                $shouldNotify = false;
+
                 $existing = WalletTransfer::where(
                     'idempotency_key',
                     $idempotencyKey
@@ -167,6 +174,8 @@ class WalletTransferService
 
                 $this->postTransferJournal($transfer->fresh());
 
+                $shouldNotify = true;
+
                 return $transfer->fresh([
                     'sender',
                     'recipient',
@@ -174,6 +183,58 @@ class WalletTransferService
                     'recipientWallet',
                 ]);
             }, 5);
+
+            if ($shouldNotify) {
+                $amountText = '₦' . number_format(
+                    (float) $completedTransfer->amount, 2
+                );
+
+                if ($completedTransfer->sender) {
+                    try {
+                        $completedTransfer->sender->notify(
+                            new TransactionNotification(
+                                'Wallet transfer successful',
+                                'You transferred ' . $amountText . ' to ' .
+                                    $completedTransfer->recipient?->name . '.',
+                                'success'
+                            )
+                        );
+                    } catch (\Throwable $notificationException) {
+                        Log::warning(
+                            'Wallet transfer sender notification could not be delivered.',
+                            [
+                                'transfer_id' => $completedTransfer->id,
+                                'user_id' => $completedTransfer->sender_user_id,
+                                'exception' => $notificationException->getMessage(),
+                            ]
+                        );
+                    }
+                }
+
+                if ($completedTransfer->recipient) {
+                    try {
+                        $completedTransfer->recipient->notify(
+                            new TransactionNotification(
+                                'Wallet transfer received',
+                                'You received ' . $amountText . ' from ' .
+                                    $completedTransfer->sender?->name . '.',
+                                'success'
+                            )
+                        );
+                    } catch (\Throwable $notificationException) {
+                        Log::warning(
+                            'Wallet transfer recipient notification could not be delivered.',
+                            [
+                                'transfer_id' => $completedTransfer->id,
+                                'user_id' => $completedTransfer->recipient_user_id,
+                                'exception' => $notificationException->getMessage(),
+                            ]
+                        );
+                    }
+                }
+            }
+
+            return $completedTransfer;
         } catch (QueryException $exception) {
             $existing = WalletTransfer::where(
                 'idempotency_key',
