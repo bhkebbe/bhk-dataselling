@@ -85,7 +85,7 @@
                 <img
                     src="{{ asset('images/bhklogo.jpg') }}"
                     alt="BHK DataSelling Logo"
-                    class="h-11 w-11 shrink-0 rounded-full
+                    class="h-11 w-11 shrink-0 rounded-xl
                            object-cover shadow-sm"
                 >
 

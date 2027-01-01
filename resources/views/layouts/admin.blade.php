@@ -66,7 +66,7 @@
                 <img
                     src="{{ asset('images/bhklogo.jpg') }}"
                     alt="BHK DataSelling Logo"
-                    class="h-11 w-11 rounded-full
+                    class="h-11 w-11 rounded-xl
                            object-cover shadow-sm shrink-0"
                 >
 
@@ -83,7 +83,7 @@
                     aria-label="Close menu"
                     class="lg:hidden flex h-10 w-10
                            items-center justify-center
-                           rounded-full text-gray-500
+                           rounded-xl text-gray-500
                            hover:bg-gray-100
                            hover:text-gray-900
                            transition">
@@ -110,7 +110,7 @@
     </p>
 
     <a href="{{ route('admin.dashboard') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-full transition
+       class="flex items-center gap-3 px-4 py-3 rounded-xl transition
               {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
         <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i>
         <span>Dashboard</span>
@@ -122,7 +122,7 @@
     </p>
 
     <a href="{{ route('admin.users.index') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-full transition
+       class="flex items-center gap-3 px-4 py-3 rounded-xl transition
               {{ request()->routeIs('admin.users.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
         <i data-lucide="users" class="h-5 w-5 shrink-0"></i>
         <span>Users</span>
@@ -134,7 +134,7 @@
     </p>
 
     <details class="group" {{ request()->routeIs('admin.airtime.*', 'admin.airtime-to-cash.*', 'admin.data-plans.*', 'admin.cable.*', 'admin.electricity.*') ? 'open' : '' }}>
-        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-full cursor-pointer list-none transition text-gray-700 hover:bg-gray-100">
+        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl cursor-pointer list-none transition text-gray-700 hover:bg-gray-100">
             <span class="flex items-center gap-3">
                 <i data-lucide="smartphone" class="h-5 w-5 shrink-0"></i>
                 <span>Service Management</span>
@@ -215,7 +215,7 @@
     </p>
 
     <details class="group" {{ request()->routeIs('admin.epin-dashboard.*', 'admin.epin.*', 'admin.epin-products.*', 'admin.epin-exam-types.*', 'admin.epin-product-types.*', 'admin.epin-inventory.*', 'admin.epin-suppliers.*') ? 'open' : '' }}>
-        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-full cursor-pointer list-none transition {{ request()->routeIs('admin.epin-dashboard.*', 'admin.epin.*', 'admin.epin-products.*', 'admin.epin-exam-types.*', 'admin.epin-product-types.*', 'admin.epin-inventory.*', 'admin.epin-suppliers.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
+        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl cursor-pointer list-none transition {{ request()->routeIs('admin.epin-dashboard.*', 'admin.epin.*', 'admin.epin-products.*', 'admin.epin-exam-types.*', 'admin.epin-product-types.*', 'admin.epin-inventory.*', 'admin.epin-suppliers.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
             <span class="flex items-center gap-3">
                 <i data-lucide="ticket" class="h-5 w-5 shrink-0"></i>
                 <span>E-PIN Management</span>
@@ -280,7 +280,7 @@
     </p>
 
     <details class="group" {{ request()->routeIs('admin.data-vouchers.*') ? 'open' : '' }}>
-        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-full cursor-pointer list-none transition {{ request()->routeIs('admin.data-vouchers.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
+        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl cursor-pointer list-none transition {{ request()->routeIs('admin.data-vouchers.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
             <span class="flex items-center gap-3">
                 <i data-lucide="ticket" class="h-5 w-5 shrink-0"></i>
                 <span>Data Vouchers</span>
@@ -345,7 +345,7 @@
     </p>
 
     <a href="{{ route('admin.providers.index') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-full transition {{ request()->routeIs('admin.providers.*', 'admin.provider-services.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+       class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.providers.*', 'admin.provider-services.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
         <i data-lucide="plug" class="h-5 w-5 shrink-0"></i>
         <span>Provider Management</span>
     </a>
@@ -356,7 +356,7 @@
     </p>
 
     <details class="group" {{ request()->routeIs('admin.treasury.*') ? 'open' : '' }}>
-        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-full cursor-pointer list-none transition {{ request()->routeIs('admin.treasury.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
+        <summary class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl cursor-pointer list-none transition {{ request()->routeIs('admin.treasury.*') ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-gray-700 hover:bg-gray-100' }}">
             <span class="flex items-center gap-3">
                 <i data-lucide="landmark" class="h-5 w-5 shrink-0"></i>
                 <span>Treasury</span>
@@ -409,7 +409,7 @@
     </p>
 
     <a href="{{ route('admin.profile.edit') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-full transition {{ request()->routeIs('admin.profile.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+       class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.profile.*') ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
         <i data-lucide="user-round" class="h-5 w-5 shrink-0"></i>
         <span>Profile</span>
     </a>
@@ -418,7 +418,7 @@
         <form method="POST" action="{{ route('admin.logout') }}">
             @csrf
             <button type="submit"
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-full text-red-600 hover:bg-red-50 transition">
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition">
                 <i data-lucide="log-out" class="h-5 w-5 shrink-0"></i>
                 <span>Logout</span>
             </button>
@@ -470,7 +470,7 @@
                         class="lg:hidden
                                flex h-10 w-10 shrink-0
                                items-center justify-center
-                               rounded-full
+                               rounded-xl
                                hover:bg-gray-100
                                text-xl
                                transition">
@@ -490,7 +490,7 @@
                     <img
                         src="{{ asset('images/bhklogo.jpg') }}"
                         alt="BHK DataSelling Logo"
-                        class="h-10 w-10 rounded-full
+                        class="h-10 w-10 rounded-xl
                                object-cover shadow-sm
                                shrink-0"
                     >
@@ -542,7 +542,7 @@
                             type="button"
                             aria-label="Admin profile"
                             class="flex items-center gap-2
-                                   rounded-full
+                                   rounded-xl
                                    hover:bg-gray-100
                                    p-1.5 transition">
 

@@ -19,7 +19,7 @@
     <link
         rel="icon"
         type="image/jpeg"
-        href="{{ asset('images/bhklogo.jpg') }}"
+        href="{{ asset('favicon-bhk.png') }}"
     >
 
     {{-- Google Font --}}
